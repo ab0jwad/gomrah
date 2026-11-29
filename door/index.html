@@ -222,6 +222,8 @@ details.more{padding:12px 14px}details.more summary{cursor:pointer;font-weight:7
 details.more .item{margin:0 0 10px}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
 </style>
+<link rel="stylesheet" href="memories.css?v=1795993018">
+<script src="memories.js?v=1795993018"></script>
 </head>
 <body>
 
@@ -527,6 +529,11 @@ details.more .item{margin:0 0 10px}
         <p class="note">يفتح صفحة «دعوات العروسة» فقط: ترسل منها دعوات خاصة لصديقاتها وترى من أكّدت. لا يفتح الإدارة ولا الفحص. من 4 إلى 8 أرقام.</p>
         <div class="manual"><input id="bpIn" inputmode="numeric" maxlength="8" placeholder="رقم جديد" dir="ltr"><button class="btn" id="bpBtn">حفظ</button></div>
         <a class="btn sec" style="margin-top:10px" href="https://ab0jwad.github.io/gomrah/bride/" target="_blank" rel="noopener">فتح صفحة العروسة</a>
+      </div>
+      <div class="box" style="text-align:center">
+        <h3 style="margin:0 0 6px;color:var(--burg)">📖 كتاب ذكريات الغمرة</h3>
+        <p class="note">كلمات الضيوف ومباركاتهم وأصواتهم وصورهم والأمنيات المختومة لدانة.</p>
+        <a class="btn" style="margin-top:10px" href="https://ab0jwad.github.io/gomrah/album/" target="_blank" rel="noopener">فتح كتاب الذكريات</a>
       </div>
       <div class="box">
         <h3 style="margin:0 0 6px;color:var(--burg)">نص رسالة الدعوة</h3>
@@ -12964,7 +12971,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 const API='https://rhjpblazeuksqzlhdomn.supabase.co/rest/v1/rpc/', KEY='sb_publishable_aXvh7LsChsFkF_7cirPDpA_cUMgtYWs';
 const GUEST_URL='https://ab0jwad.github.io/gomrah/';
 const MAPS='https://maps.app.goo.gl/qinSGP4HHEeGfou36';
-const APP_VER='1795992315';
+const APP_VER='1795993018';
 (function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(!v||v===APP_VER)return;
   let k='rl_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}).catch(()=>{})}catch(e){}})();
@@ -13044,7 +13051,7 @@ const LOCK_MSG={private:'هذه الدعوة خاصة بالمدعوين. افت
 const ENDED_AT=new Date('2026-11-29T06:00:00+03:00').getTime();
 async function guestInit(){
   if(Date.now()>=ENDED_AT){$('guest').hidden=false;['countdown','gForm','gCard','gLocked','gDone'].forEach(k=>{const e=$(k);if(e)e.hidden=true});
-    $('gEnded').hidden=false;const ft=document.querySelector('#guest .foot');if(ft)ft.firstChild.textContent='شكراً لكم 🤍 ';musicInit();return}
+    $('gEnded').hidden=false;const ft=document.querySelector('#guest .foot');if(ft)ft.firstChild.textContent='شكراً لكم 🤍 ';musicInit();if(window.memInit)memInit({dev:gDev,name:ls.get('g_name')||gName||'',mount:$('gEnded')});return}
   $('guest').hidden=false;tick();setInterval(tick,1000);$('gName').value=gName;$('gPhone').value=gPhone;
   let gate=null;try{gate=await rpc('guest_gate',{p_token:TOKEN||null,p_device:gDev})}catch(e){gate=null}
   if(gate&&gate.ignored_token){ls.del('g_tok');TOKEN=''}

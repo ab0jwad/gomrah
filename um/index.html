@@ -110,7 +110,7 @@ input{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:12px;bor
 <div class="toast" id="toast" hidden></div>
 <script>
 const API='https://rhjpblazeuksqzlhdomn.supabase.co', KEY='sb_publishable_aXvh7LsChsFkF_7cirPDpA_cUMgtYWs';
-const APP_VER='1796041726';
+const APP_VER='1796042872';
 (function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(!v||v===APP_VER)return;
   let k='rl_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}).catch(()=>{})}catch(e){}})();
@@ -145,16 +145,20 @@ function render(){const C=(L.cards||[]).filter(c=>c.status==='taken');const pers
   if(view==='mem')renderMem();else renderGuests()}
 
 /* ---------- memories ---------- */
+const MEM_URL='https://ab0jwad.github.io/gomrah/m/';
+function thanksBox(){return `<div class="mem" style="background:linear-gradient(160deg,#7d1c22,#3e0609);color:#f7efdd;text-align:center"><div class="nm" style="color:#f1cbb9">📣 ستوري شكر للضيوف</div>
+  <p style="font-family:'Amiri',serif;font-size:17px;line-height:1.8;margin:6px 0 0">شكر وتهنئة، ودعوة لكل من يشاهد الستوري ليضع ذكراه بالكلمات والصور والصوت.</p>
+  <div class="acts"><button class="btn snap" id="thanksBtn">👻 تجهيز ستوري الشكر</button></div></div>`}
 function renderMem(){const I=(M.items||[]).slice().reverse();
-  if(!I.length){$('v-mem').innerHTML='<p class="empty">لم تصل ذكريات بعد.<br>عندما يكتب الضيوف من رابط الدعوة تظهر هنا.</p>';return}
-  $('v-mem').innerHTML=I.map(m=>{const lk=(m.likes||[]).filter(k=>LIKES[k]).map(k=>`<span>${LIKES[k][0]} ${LIKES[k][1]}</span>`).join('');
+  if(!I.length){$('v-mem').innerHTML=thanksBox()+'<p class="empty">لم تصل ذكريات بعد.<br>عندما يكتب الضيوف تظهر هنا.</p>';$('thanksBtn').onclick=openThanks;return}
+  $('v-mem').innerHTML=thanksBox()+I.map(m=>{const lk=(m.likes||[]).filter(k=>LIKES[k]).map(k=>`<span>${LIKES[k][0]} ${LIKES[k][1]}</span>`).join('');
     const au=(m.audio||[]).map(p=>URLS[p]?`<audio controls preload="none" src="${URLS[p]}"></audio>`:'').join('');
     return `<article class="mem"><div class="nm">${esc(m.name||'ضيفة')}</div><div class="meta">${new Date(m.created_at).toLocaleString('ar-SA-u-ca-gregory',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}${m.media_count?' · 📷 '+toAr(m.media_count):''}</div>
       ${lk?`<div class="likes">${lk}</div>`:''}${m.cups?`<div class="cups">${'☕'.repeat(m.cups)}</div>`:''}
       ${m.blessing?`<div class="q">${esc(m.blessing)}</div>`:''}${m.memory?`<div class="m2"><b>ذكرى من الليلة</b>${esc(m.memory)}</div>`:''}${au}
       <div class="acts"><button class="btn snap" data-story="${m.id}">👻 صورة للسناب</button></div></article>`}).join('')+
     `<a class="btn sec" style="margin-top:16px" href="https://ab0jwad.github.io/gomrah/album/" target="_blank" rel="noopener">📖 كتاب الذكريات والألبوم</a>`;
-  $('v-mem').querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>openStory(+b.dataset.story))}
+  $('v-mem').querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>openStory(+b.dataset.story));$('thanksBtn').onclick=openThanks}
 
 /* ---------- guests ---------- */
 function renderGuests(){const q=($('q').value||'').trim();const C=(L.cards||[]).filter(c=>c.status==='taken').filter(c=>!q||(c.name||'').includes(q)||String(c.no)===q.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))||(c.phone||'').includes(q));
@@ -243,6 +247,52 @@ async function openStory(id){const m=(M.items||[]).find(x=>x.id===id);if(!m)retu
     Promise.resolve(p).then(()=>logc('share_ok','')).catch(err=>{logc('share_err',(err&&err.name||'')+' '+(err&&err.message||''));if(!err||err.name!=='AbortError')toast('اضغطي مطولاً على الصورة ثم «مشاركة» ← سناب شات')})};
   build(tpl)}
 
+async function paintBg(ctx,W,H,tpl){
+  if(tpl==='wine'){const g=ctx.createRadialGradient(W/2,H*.3,80,W/2,H*.45,H*.85);g.addColorStop(0,'#8a2229');g.addColorStop(.5,'#5a0a0e');g.addColorStop(1,'#2e0406');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);frame(ctx,W,H,'#d9b25a','rgba(217,178,90,.45)')}
+  if(tpl==='cream'){ctx.fillStyle='#fbf6ea';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(184,146,79,.07)';for(let y=40;y<H;y+=90)for(let x=(y/90%2)*45;x<W;x+=90){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillRect(-10,-10,20,20);ctx.restore()}frame(ctx,W,H,'#5a0a0e','#b8924f')}
+  if(tpl==='olive'){const f=await img('fabric.jpg');if(f){ctx.fillStyle=ctx.createPattern(f,'repeat');ctx.fillRect(0,0,W,H)}else{ctx.fillStyle='#646a40';ctx.fillRect(0,0,W,H)}
+    const tn=await img('tent.jpg');if(tn)ctx.drawImage(tn,0,0,W,W*tn.height/tn.width);
+    const br=await img('bride.jpg');if(br){const bh=W*br.height/br.width;ctx.drawImage(br,0,H-bh,W,bh);const gr=ctx.createLinearGradient(0,H-bh,0,H-bh+160);gr.addColorStop(0,'rgba(100,106,64,1)');gr.addColorStop(1,'rgba(100,106,64,0)');ctx.fillStyle=gr;ctx.fillRect(0,H-bh,W,160)}}}
+async function drawThanks(tpl){await fontsReady();const W=1080,H=1920;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+  ctx.direction='rtl';ctx.textAlign='center';await paintBg(ctx,W,H,tpl);
+  const dark=tpl==='wine';const C={t:dark?'#f7efdd':'#3b1a12',a:dark?'#f1cbb9':'#5a0a0e',g:dark?'#d9b25a':'#b8924f',m:dark?'#e6cfa0':'#8a7360'};
+  const ops=[];let y=0;const add=(h,fn)=>{const y0=y;ops.push(d=>fn(y0+d));y+=h};
+  const line=(txt,font,col,h,base)=>add(h,Y=>{ctx.font=font;ctx.fillStyle=col;ctx.fillText(txt,W/2,Y+base)});
+  if(tpl!=='olive'){line('✦  ✦  ✦','400 40px "Amiri"',C.g,64,40);line('غمرة دانة','700 104px "Aref Ruqaa"',C.a,128,100)}
+  line('الحمد لله الذي تمّت بنعمته الصالحات','400 50px "Amiri"',C.m,92,56);
+  line('شكراً لكل من شرّفنا بحضوره','700 66px "Amiri"',C.t,100,70);
+  line('وشاركنا فرحة غمرة دانة 🤍','700 66px "Amiri"',C.t,110,70);
+  add(60,Y=>{ctx.strokeStyle=C.g;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2-140,Y+30);ctx.lineTo(W/2+140,Y+30);ctx.stroke()});
+  line('للذكرى…','700 112px "Aref Ruqaa"',C.a,140,108);
+  line('شاركونا ذكراكم من الليلة','400 58px "Amiri"',C.t,90,60);
+  line('✍️ كلمات   ·   📷 صور   ·   🎙️ صوت','600 46px -apple-system,"Segoe UI",sans-serif',C.m,100,64);
+  add(230,Y=>{ctx.setLineDash([18,12]);ctx.strokeStyle=C.g;ctx.lineWidth=4;rr(ctx,W/2-340,Y+24,680,180,90);ctx.stroke();ctx.setLineDash([]);
+    ctx.font='700 52px "Amiri"';ctx.fillStyle=C.a;ctx.fillText('اضغطوا هنا 👇🔗',W/2,Y+132)});
+  line('— نجلاء النجدي —','700 82px "Aref Ruqaa"',C.a,140,110);
+  let d;if(tpl==='olive'){const pad=50,cardH=y+pad*2,cy=Math.max(470,Math.min(1880-cardH,1100-cardH/2));
+    ctx.fillStyle='#f7efdd';ctx.strokeStyle='#5a0a0e';ctx.lineWidth=6;rr(ctx,56,cy,W-112,cardH,30);ctx.fill();ctx.stroke();ctx.strokeStyle='#b8924f';ctx.lineWidth=2;rr(ctx,74,cy+18,W-148,cardH-36,22);ctx.stroke();
+    ctx.font='700 84px "Aref Ruqaa"';ctx.fillStyle='#f1cbb9';ctx.lineWidth=9;ctx.strokeStyle='#5a0a0e';ctx.strokeText('غمرة دانة',W/2,Math.min(440,cy-30));ctx.fillText('غمرة دانة',W/2,Math.min(440,cy-30));d=cy+pad}
+  else{d=210+Math.max(0,(H-280-210-y)/2)}
+  ops.forEach(o=>o(d));
+  return await new Promise(r=>cv.toBlob(r,'image/jpeg',.92))}
+async function openThanks(){const tpl=ls.get('um_tpl')||'wine';logc('thanks_open','');
+  const sm=document.createElement('div');sm.className='sm';sm.innerHTML=`<div class="top"><b>ستوري الشكر</b><button class="x" aria-label="إغلاق">×</button></div>
+    <div class="tpl">${[['wine','عنابي'],['cream','كريمي'],['olive','بطابع الدعوة']].map(([k,t])=>`<button data-t="${k}" class="${k===tpl?'on':''}">${t}</button>`).join('')}</div>
+    <div class="pv"><p style="color:#efe2c4">جارٍ التجهيز…</p></div>
+    <div class="row"><button class="btn snap" id="tShare" disabled>جارٍ التجهيز…</button><button class="btn sec" id="tCopy" style="flex:0 0 40%">🔗 نسخ الرابط</button></div>
+    <p class="note" style="color:#efe2c4;margin-top:8px;font-size:14px;line-height:1.9">١) انشري الصورة في السناب (أو احفظيها ثم اختاريها من الألبوم).<br>٢) في السناب اضغطي 📎 «رابط» والصقي الرابط المنسوخ.<br>٣) ضعي ملصق الرابط مكان «اضغطوا هنا».</p>`;
+  document.body.appendChild(sm);document.body.style.overflow='hidden';let st=null;
+  sm.querySelector('.x').onclick=()=>{sm.remove();document.body.style.overflow='';if(st)URL.revokeObjectURL(st.url)};
+  const btn=sm.querySelector('#tShare');
+  const build=async t=>{ls.set('um_tpl',t);sm.querySelectorAll('.tpl button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));btn.disabled=true;btn.textContent='جارٍ التجهيز…';
+    try{const blob=await drawThanks(t);if(st)URL.revokeObjectURL(st.url);st={url:URL.createObjectURL(blob),file:new File([blob],'ghamra-dana-shukr.jpg',{type:'image/jpeg'})};
+      sm.querySelector('.pv').innerHTML=`<img src="${st.url}" alt="ستوري الشكر">`;btn.disabled=false;btn.textContent='👻 مشاركة للسناب';logc('thanks_built',t+' '+blob.size)}
+    catch(e){logc('thanks_error',e&&(e.message||e));sm.querySelector('.pv').innerHTML='<p style="color:#f1cbb9">تعذّر التجهيز</p>'}};
+  sm.querySelectorAll('.tpl button').forEach(b=>b.onclick=()=>build(b.dataset.t));
+  btn.onclick=()=>{if(!st)return;if(!navigator.share){toast('اضغطي مطولاً على الصورة ثم «حفظ في الصور»');return}
+    try{Promise.resolve(navigator.share({files:[st.file]})).then(()=>logc('thanks_share_ok','')).catch(e=>{logc('thanks_share_err',(e&&e.name)||'');if(!e||e.name!=='AbortError')toast('اضغطي مطولاً على الصورة ثم «حفظ في الصور»')})}catch(e){toast('اضغطي مطولاً على الصورة ثم «حفظ في الصور»')}};
+  sm.querySelector('#tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(MEM_URL);toast('نُسخ الرابط ✓ الصقيه في ملصق الرابط بالسناب')}catch(e){prompt('انسخي الرابط:',MEM_URL)}};
+  build(tpl)}
 if(PIN)load();
 setInterval(()=>{if(PIN&&!document.hidden&&!document.querySelector('.sm'))load()},60000);
 </script>

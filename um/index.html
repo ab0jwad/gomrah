@@ -110,7 +110,7 @@ input{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:12px;bor
 <div class="toast" id="toast" hidden></div>
 <script>
 const API='https://rhjpblazeuksqzlhdomn.supabase.co', KEY='sb_publishable_aXvh7LsChsFkF_7cirPDpA_cUMgtYWs';
-const APP_VER='1796041129';
+const APP_VER='1796041726';
 (function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(!v||v===APP_VER)return;
   let k='rl_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}).catch(()=>{})}catch(e){}})();
@@ -239,7 +239,7 @@ async function openStory(id){const m=(M.items||[]).find(x=>x.id===id);if(!m)retu
   sm.querySelectorAll('.tpl button').forEach(b=>b.onclick=()=>build(b.dataset.t));
   btn.onclick=()=>{if(!story)return;logc('share_tap','');
     if(!navigator.share){logc('share_unavailable','');toast('اضغطي مطولاً على الصورة ثم «حفظ في الصور»');return}
-    let p;try{p=navigator.share({files:[story.file],title:'غمرة دانة'})}catch(err){logc('share_throw',(err.name||'')+' '+(err.message||''));toast('اضغطي مطولاً على الصورة ثم «مشاركة»');return}
+    let p;try{p=navigator.share({files:[story.file]})}catch(err){logc('share_throw',(err.name||'')+' '+(err.message||''));toast('اضغطي مطولاً على الصورة ثم «مشاركة»');return}
     Promise.resolve(p).then(()=>logc('share_ok','')).catch(err=>{logc('share_err',(err&&err.name||'')+' '+(err&&err.message||''));if(!err||err.name!=='AbortError')toast('اضغطي مطولاً على الصورة ثم «مشاركة» ← سناب شات')})};
   build(tpl)}
 

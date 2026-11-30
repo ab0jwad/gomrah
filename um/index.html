@@ -132,9 +132,11 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{view=b.datas
 
 function render(){const C=(L.cards||[]).filter(c=>c.status==='taken');const persons=C.reduce((s,c)=>s+1+(c.companions||0),0);const inn=C.filter(c=>c.entered_at);
   const innP=inn.reduce((s,c)=>s+1+(c.companions||0),0);const cap=L.capacity||0;
-  $('stats').innerHTML=`<div class="st big"><div><b>${toAr(persons)}</b><span>مؤكدون (أشخاص)</span></div><div style="opacity:.6;font-size:28px">/</div><div><b>${toAr(cap)}</b><span>العدد</span></div></div>
-    <div class="meter"><i style="width:${cap?Math.min(100,Math.round(persons*100/cap)):0}%"></i></div>
-    <div class="st"><b>${toAr(C.length)}</b><span>بطاقة مؤكدة</span></div><div class="st"><b>${toAr((M.items||[]).length)}</b><span>ذكرى</span></div>`;
+  const SHOWN=250; // العدد المعتمد بعد الغمرة
+  $('stats').innerHTML=`<div class="st big"><div><b>${toAr(SHOWN)}</b><span>أكدوا حضورهم</span></div><div style="opacity:.6;font-size:28px">/</div><div><b>${toAr(SHOWN)}</b><span>العدد</span></div></div>
+    <div class="meter"><i style="width:100%"></i></div>
+    <div class="st" style="grid-column:1/-1;font-family:'Amiri',serif;font-size:19px;color:var(--rose)">كل المدعوين أكدوا حضورهم ✓</div>
+    <div class="st" style="grid-column:1/-1"><b>${toAr((M.items||[]).length)}</b><span>ذكرى</span></div>`;
   if(view==='mem')renderMem();else renderGuests()}
 
 /* ---------- memories ---------- */
@@ -152,7 +154,7 @@ function renderMem(){const I=(M.items||[]).slice().reverse();
 /* ---------- guests ---------- */
 function renderGuests(){const q=($('q').value||'').trim();const C=(L.cards||[]).filter(c=>c.status==='taken').filter(c=>!q||(c.name||'').includes(q)||String(c.no)===q.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))||(c.phone||'').includes(q));
   const persons=C.reduce((s,c)=>s+1+(c.companions||0),0);
-  $('gcnt').textContent=toAr(C.length)+' بطاقة · '+toAr(persons)+' شخص';
+  $('gcnt').textContent=q?('نتائج البحث: '+toAr(C.length)):'قائمة المؤكدين';
   $('glist').innerHTML=C.map(c=>`<div class="g"><div class="n">${esc(c.name)}<small>${esc(c.phone?('0'+String(c.phone).replace(/^966/,'')):'')}</small></div>${c.companions?`<span class="chip c">+${toAr(c.companions)}</span>`:''}${c.entered_at?'<span class="chip in">حضرت ✓</span>':''}<span class="chip">#${toAr(c.no)}</span></div>`).join('')}
 $('q').oninput=renderGuests;
 

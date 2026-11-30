@@ -110,7 +110,7 @@ input{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:12px;bor
 <div class="toast" id="toast" hidden></div>
 <script>
 const API='https://rhjpblazeuksqzlhdomn.supabase.co', KEY='sb_publishable_aXvh7LsChsFkF_7cirPDpA_cUMgtYWs';
-const APP_VER='1796040278';
+const APP_VER='1796041129';
 (function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(!v||v===APP_VER)return;
   let k='rl_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
   const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}).catch(()=>{})}catch(e){}})();
@@ -212,28 +212,35 @@ async function drawStory(m,tpl){await fontsReady();const W=1080,H=1920;const cv=
   else{const top=200,bottom=H-280;d=top+Math.max(0,(bottom-top-y)/2)}
   ops.forEach(o=>o(d));
   if(tpl!=='olive'){ctx.font='400 34px "Amiri"';ctx.fillStyle=T.muted;ctx.fillText('السبت ٢٨ / ١١ / ٢٠٢٦ · بضيافة نجلاء النجدي',W/2,H-170)}
-  return await new Promise(r=>cv.toBlob(r,'image/png'))}
+  return await new Promise(r=>cv.toBlob(r,'image/jpeg',.92))}
 
 let story=null;
-async function openStory(id){const m=(M.items||[]).find(x=>x.id===id);if(!m)return;const tpl=ls.get('um_tpl')||'wine';
+function logc(step,msg){try{fetch(API+'/rest/v1/rpc/log_client',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},
+  body:JSON.stringify({p_step:step,p_msg:String(msg||'').slice(0,380),p_ua:(navigator.userAgent||'').slice(0,150)+(navigator.standalone?' [app]':'')})}).catch(()=>{})}catch(e){}}
+window.addEventListener('error',e=>logc('js_error',(e.message||'')+' @'+(e.lineno||'')));
+window.addEventListener('unhandledrejection',e=>logc('promise_error',e.reason&&(e.reason.message||e.reason)));
+async function openStory(id){const m=(M.items||[]).find(x=>x.id===id);if(!m)return;const tpl=ls.get('um_tpl')||'wine';logc('story_open','id '+id);
   let sm=document.createElement('div');sm.className='sm';sm.innerHTML=`<div class="top"><b>صورة ستوري — ${esc(m.name||'')}</b><button class="x" aria-label="إغلاق">×</button></div>
     <div class="tpl">${[['wine','عنابي'],['cream','كريمي'],['olive','بطابع الدعوة']].map(([k,t])=>`<button data-t="${k}" class="${k===tpl?'on':''}">${t}</button>`).join('')}</div>
     <div class="pv"><p style="color:#efe2c4">جارٍ التجهيز…</p></div>
-    <div class="row"><button class="btn snap" id="sShare">👻 مشاركة للسناب</button><button class="btn sec" id="sSave" style="flex:0 0 38%">حفظ</button></div>
-    <p class="note" style="color:#c8b89a;margin-top:8px">من «مشاركة» اختاري سناب شات، أو احفظي الصورة ثم انشريها من الألبوم.</p>`;
+    <div class="row"><button class="btn snap" id="sShare" disabled>جارٍ التجهيز…</button></div>
+    <p class="note" style="color:#efe2c4;margin-top:8px;font-size:15px">إذا لم تظهر قائمة المشاركة: اضغطي مطولاً على الصورة ← «حفظ في الصور» أو «مشاركة» ← سناب شات.</p>`;
   document.body.appendChild(sm);document.body.style.overflow='hidden';
   const close=()=>{sm.remove();document.body.style.overflow='';if(story&&story.url)URL.revokeObjectURL(story.url);story=null};
   sm.querySelector('.x').onclick=close;
+  const btn=sm.querySelector('#sShare');
   const build=async t=>{ls.set('um_tpl',t);sm.querySelectorAll('.tpl button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));sm.querySelector('.pv').innerHTML='<p style="color:#efe2c4">جارٍ التجهيز…</p>';
-    const blob=await drawStory(m,t);if(story&&story.url)URL.revokeObjectURL(story.url);
-    story={blob,url:URL.createObjectURL(blob),file:new File([blob],'ghamra-dana-'+id+'.png',{type:'image/png'})};
-    sm.querySelector('.pv').innerHTML=`<img src="${story.url}" alt="صورة الستوري">`};
+    btn.disabled=true;btn.textContent='جارٍ التجهيز…';const t0=Date.now();
+    try{const blob=await drawStory(m,t);if(!blob)throw new Error('toBlob returned null');if(story&&story.url)URL.revokeObjectURL(story.url);
+      story={blob,url:URL.createObjectURL(blob),file:new File([blob],'ghamra-dana-'+id+'.jpg',{type:'image/jpeg'})};
+      sm.querySelector('.pv').innerHTML=`<img src="${story.url}" alt="صورة الستوري">`;btn.disabled=false;btn.textContent='👻 مشاركة للسناب';
+      logc('story_built',t+' '+(Date.now()-t0)+'ms '+blob.size+'b canShare='+(!!(navigator.canShare&&navigator.canShare({files:[story.file]})))+' share='+(!!navigator.share))}
+    catch(err){logc('story_build_error',err&&(err.message||err));sm.querySelector('.pv').innerHTML='<p style="color:#f1cbb9">تعذّر تجهيز الصورة، جرّبي قالباً آخر.</p>';btn.textContent='تعذّر التجهيز'}};
   sm.querySelectorAll('.tpl button').forEach(b=>b.onclick=()=>build(b.dataset.t));
-  sm.querySelector('#sShare').onclick=async()=>{if(!story)return;
-    if(navigator.canShare&&navigator.canShare({files:[story.file]})){try{await navigator.share({files:[story.file]})}catch(e){}}
-    else{save();toast('المشاركة غير متاحة هنا، حُفظت الصورة')}};
-  const save=()=>{if(!story)return;const a=document.createElement('a');a.href=story.url;a.download=story.file.name;document.body.appendChild(a);a.click();a.remove()};
-  sm.querySelector('#sSave').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[story.file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[story.file]});return}catch(e){return}}save()};
+  btn.onclick=()=>{if(!story)return;logc('share_tap','');
+    if(!navigator.share){logc('share_unavailable','');toast('اضغطي مطولاً على الصورة ثم «حفظ في الصور»');return}
+    let p;try{p=navigator.share({files:[story.file],title:'غمرة دانة'})}catch(err){logc('share_throw',(err.name||'')+' '+(err.message||''));toast('اضغطي مطولاً على الصورة ثم «مشاركة»');return}
+    Promise.resolve(p).then(()=>logc('share_ok','')).catch(err=>{logc('share_err',(err&&err.name||'')+' '+(err&&err.message||''));if(!err||err.name!=='AbortError')toast('اضغطي مطولاً على الصورة ثم «مشاركة» ← سناب شات')})};
   build(tpl)}
 
 if(PIN)load();
